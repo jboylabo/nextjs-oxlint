@@ -46,7 +46,24 @@ npx oxlint --init
   },
   "rules": {
     "react/react-in-jsx-scope": "off",
-    "import/no-unassigned-import": "off"
+    "import/no-unassigned-import": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["useEffect"],
+            "message": "useEffect は最終手段です。本当に必要な場合は理由コメントと共に `// oxlint-disable-next-line no-restricted-imports` を付けてください。"
+          }
+        ]
+      }
+    ],
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": "error",
+    "no-console": "warn",
+    "typescript/no-explicit-any": "warn"
   },
   "env": {
     "builtin": true,
@@ -71,6 +88,26 @@ npx oxlint --init
 | `rules` | 後述の Next.js で誤検知になるルールを個別に無効化 |
 | `env` | ブラウザ・Node.js のグローバル変数を許可 |
 | `ignorePatterns` | ビルド成果物（`.next`, `out`）や自動生成ファイル（`next-env.d.ts`）を除外 |
+
+#### プロジェクト固有の追加ルール
+
+| ルール | 重要度 | 目的 |
+|--------|--------|------|
+| `no-restricted-imports`（`useEffect`） | error | `useEffect` の安易な使用を防ぐ。レンダリング中に計算できる値やイベントハンドラで処理できる副作用に useEffect を使わないための制約（参考: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)） |
+| `no-var` | error | `var` を禁止し `const` / `let` のみ使用 |
+| `prefer-const` | error | 再代入しない変数は `const` にする |
+| `eqeqeq` | error | `==` / `!=` を禁止し `===` / `!==` を強制 |
+| `no-console` | warn | `console.log` などの残し忘れを検出 |
+| `typescript/no-explicit-any` | warn | `any` の使用を警告。`unknown` など安全な型を推奨 |
+
+##### useEffect が本当に必要な場合
+
+`no-restricted-imports` により `useEffect` の import は error になりますが、正当な理由がある場合（外部システムとの同期など）は disable コメントで明示的に許可できます。理由を必ずコメントに書いてください。
+
+```tsx
+// oxlint-disable-next-line no-restricted-imports -- 理由: ブラウザのスクロール位置と同期するため
+import { useEffect } from "react";
+```
 
 #### Next.js では無効化すべきルール
 
